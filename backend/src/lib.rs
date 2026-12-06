@@ -16,7 +16,10 @@ impl Extension for ExtensionStruct {
         builder: ExtensionRouteBuilder,
     ) -> ExtensionRouteBuilder {
         builder.add_admin_api_router(|router| {
-            router.nest("/extensions/dev.tylerbravin.emailpreview", preview::router(&state))
+            router.nest(
+                "/extensions/dev.tylerbravin.emailpreview",
+                preview::router(&state),
+            )
         })
     }
 }

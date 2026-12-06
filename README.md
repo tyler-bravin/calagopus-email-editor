@@ -18,18 +18,24 @@ All three require the `email-templates.read` admin permission.
 The preview re-implements the panel's private `shared::mail::render` function: MiniJinja, a
 two-pass `vars` render, and HTML auto-escaping.
 
+## Screenshots
+<!-- Add images to docs/screenshots/ and reference them here, e.g.
+![Main page](docs/screenshots/main.png) -->
+_Coming soon._
+
 ## Requirements
-Built and type-checked against **Calagopus Panel 1.2.11** (`release-1.2.11`).
+Calagopus Panel **1.2.10 or newer**, running the `:heavy` image (it rebuilds itself with the
+extension). Built and tested against 1.2.11.
 
 ## Installing
-Zip the **contents** of this repository (not the folder itself) as `dev_tylerbravin_emailpreview.c7s.zip`:
-```bash
-zip -r dev_tylerbravin_emailpreview.c7s.zip Metadata.toml backend frontend
-```
-Then go to **Admin → Extensions → Install extension**. The panel needs the `:heavy` image, which
-rebuilds itself with the extension.
+1. Download `dev_tylerbravin_emailpreview.c7s.zip` from the latest [release](../../releases/latest).
+   Each release also has a `.sha256` file you can check the download against.
+2. In the panel, go to **Admin → Extensions → Install extension** and upload the zip.
 
-Tagged releases (`v*`) also attach a ready-made `dev_tylerbravin_emailpreview.c7s.zip` to the GitHub release.
+To build the zip yourself from a checkout, zip the **contents** of the repository (not the folder):
+```powershell
+tar -a -c -f dev_tylerbravin_emailpreview.c7s.zip Metadata.toml backend frontend
+```
 
 ## Layout
 ```
@@ -38,3 +44,19 @@ backend/Cargo.toml   Rust crate (workspace deps from the panel)
 backend/src/         Rust: Extension trait, routes and hooks
 frontend/src/        TypeScript/React: routes, pages and form extensions
 ```
+
+## Releasing
+Every push is built inside the latest panel release by the **Check** workflow (frontend typecheck,
+lint, format and build; `cargo fmt`, `clippy` and `test`). To release:
+1. Bump `version` in `backend/Cargo.toml` and the version in this README's heading.
+2. Add a `## [x.y.z] - date` section to [CHANGELOG.md](CHANGELOG.md).
+3. Commit, then tag and push: `git tag vX.Y.Z` and `git push --tags`.
+
+The **Release** workflow packs the extension with the panel's own `panel-rs extensions export` and
+publishes a GitHub release with the zip, its `.sha256`, and the changelog section as notes.
+
+## Changelog
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+[MIT](LICENSE) © Tyler Bravin

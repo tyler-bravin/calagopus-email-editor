@@ -381,12 +381,7 @@ export default function EmailEditorPage() {
                       </Button>
                     </AdminCan>
                     <AdminCan action={['settings.read', 'email-templates.update']} cantSave>
-                      <Button
-                        size='xs'
-                        loading={saving}
-                        disabled={!isContentDirty && !form.isDirty()}
-                        onClick={doSave}
-                      >
+                      <Button size='xs' loading={saving} disabled={!isContentDirty && !form.isDirty()} onClick={doSave}>
                         {t('common.button.save', {})}
                       </Button>
                     </AdminCan>

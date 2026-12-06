@@ -28,7 +28,10 @@ async fn sample_context(
                 server.insert("name".into(), minijinja::Value::from("Survival (preview)"));
                 server.insert("uuid".into(), "00000000-0000-0000-0000-000000000000".into());
                 server.insert("uuid_short".into(), 0.into());
-                server.insert("description".into(), "Example server used for email previews".into());
+                server.insert(
+                    "description".into(),
+                    "Example server used for email previews".into(),
+                );
                 minijinja::Value::from_object(server)
             }
             // Globals like `settings` / `language` are added by the renderer itself.
@@ -142,7 +145,10 @@ mod list {
                 Ok(t) => t.get(&state).await.map(|f| f.enabled).unwrap_or(false),
                 Err(_) => false,
             };
-            templates.push(Template { identifier, enabled });
+            templates.push(Template {
+                identifier,
+                enabled,
+            });
         }
 
         ApiResponse::new_serialized(Response { templates }).ok()

@@ -7,10 +7,10 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "paths": {
-      "@/*": ["../../calagopus-dev/frontend/src/*", "../../../frontend/src/*"]
+      "@/*": ["../../calagopus-panel/frontend/src/*", "../../../frontend/src/*"]
     },
     "skipLibCheck": true,
     "resolvePackageJsonExports": true
   },
-  "include": ["src", "../../calagopus-dev/frontend/src/vite-env.d.ts", "../../../frontend/src/vite-env.d.ts"]
+  "include": ["src", "../../calagopus-panel/frontend/src/vite-env.d.ts", "../../calagopus-panel/frontend/src/virtual.d.ts", "../../../frontend/src/vite-env.d.ts"]
 }
