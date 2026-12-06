@@ -38,13 +38,3 @@ backend/Cargo.toml   Rust crate (workspace deps from the panel)
 backend/src/         Rust: Extension trait, routes and hooks
 frontend/src/        TypeScript/React: routes, pages and form extensions
 ```
-
-## Developing against the panel source
-The backend crate uses `{ workspace = true }` dependencies, so it only builds inside the panel's
-Cargo workspace:
-```bash
-git clone --depth 1 --branch release-1.2.11 https://github.com/calagopus/panel.git
-# Backend: copy backend/ to panel/backend-extensions/dev_tylerbravin_emailpreview/ (Cargo.toml + src)
-SQLX_OFFLINE=true cargo check -p dev_tylerbravin_emailpreview
-# Frontend: the panel's frontend tsconfig resolves '@/...' and 'shared' imports
-```
