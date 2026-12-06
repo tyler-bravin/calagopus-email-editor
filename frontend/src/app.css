@@ -1,0 +1,71 @@
+/*
+ * Layout for the Email Editor page. The panel loads every extension's src/app.css.
+ * Plain CSS (not Tailwind utility classes), because Tailwind only generates classes it finds
+ * while scanning the panel, and it does not reliably scan installed extensions.
+ */
+
+.tb-email-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+}
+
+.tb-email-editor__sidebar {
+  display: flex !important;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.tb-email-editor__pane {
+  display: flex !important;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tb-email-editor__preview {
+  display: block !important;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tb-email-editor__heading {
+  padding: 0.625rem 0.75rem;
+  background: var(--mantine-color-default);
+}
+
+.tb-email-editor__toolbar {
+  flex-shrink: 0;
+  padding: 0.625rem 1rem;
+  background: var(--mantine-color-default);
+}
+
+.tb-email-editor__code {
+  position: relative;
+  flex: 1;
+  min-height: 70vh;
+}
+
+.tb-email-editor__variable {
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.tb-email-editor__variable:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+@media (min-width: 80em) {
+  .tb-email-editor {
+    flex-direction: row;
+  }
+
+  .tb-email-editor__sidebar {
+    width: 16rem;
+    align-self: flex-start;
+  }
+}

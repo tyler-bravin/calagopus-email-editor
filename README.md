@@ -1,62 +1,101 @@
-# Email Editor (`dev.tylerbravin.emailpreview`) v1.0.0
+# Email Editor for Calagopus
 
-An admin page at **System → Email Editor**. It is an email template editor with a **live preview**
-of unsaved changes, based on the panel's own Mail Templates editor:
-- template list, subject, enabled switch, Monaco HTML editor, Save, and Reset to default
-- the panel's own per-template variables editor, in a tab
-- a live preview that re-renders about 400 ms after typing stops (subject and HTML), with a
-  language override for checking translations
-- **Send test to me**, which sends the saved version to your own address
+[![Check](https://img.shields.io/github/actions/workflow/status/tyler-bravin/calagopus-email-editor/check.yml?style=for-the-badge&label=Check)](https://github.com/tyler-bravin/calagopus-email-editor/actions/workflows/check.yml)
+[![Release](https://img.shields.io/github/v/release/tyler-bravin/calagopus-email-editor?style=for-the-badge)](https://github.com/tyler-bravin/calagopus-email-editor/releases/latest)
+![Calagopus](https://img.shields.io/badge/Calagopus-1.2.10+-4C8DFF?style=for-the-badge)
+![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
 
-API under `/api/admin/extensions/dev.tylerbravin.emailpreview`:
-- `GET /templates`
-- `POST /preview` with body `{identifier, language?, subject?, content?}`
-- `POST /send-test` with body `{identifier}`
+A [Calagopus Panel](https://calagopus.com) extension that gives the panel's email templates a **live preview**. The built-in Mail Templates editor is a raw HTML box: you edit, save, trigger the email somehow, and check your inbox to see what you broke. This replaces that loop with a three-pane editor — templates, **Monaco** HTML editor, and a rendered preview that updates as you type, *before* anything is saved.
 
-All three require the `email-templates.read` admin permission.
+Package name: `dev.tylerbravin.emailpreview` · Requires panel `>=1.2.10` · Tested on 1.2.11
 
-The preview re-implements the panel's private `shared::mail::render` function: MiniJinja, a
-two-pass `vars` render, and HTML auto-escaping.
+<br>
 
-## Screenshots
-<!-- Add images to docs/screenshots/ and reference them here, e.g.
-![Main page](docs/screenshots/main.png) -->
-_Coming soon._
+<!-- Add docs/screenshots/email-editor.png, then uncomment:
+<img src="./docs/screenshots/email-editor.png" alt="Email Editor with the template list, HTML editor and a live rendered preview of the account created email">
+-->
 
-## Requirements
-Calagopus Panel **1.2.10 or newer**, running the `:heavy` image (it rebuilds itself with the
-extension). Built and tested against 1.2.11.
+---
 
-## Installing
-1. Download `dev_tylerbravin_emailpreview.c7s.zip` from the latest [release](../../releases/latest).
-   Each release also has a `.sha256` file you can check the download against.
-2. In the panel, go to **Admin → Extensions → Install extension** and upload the zip.
+### ✨ Key Features
+* **Live Preview of Unsaved Changes**: The subject and HTML re-render about 400 ms after you stop typing, rendered server-side by the same engine the panel uses to send mail, so what you see is what users get. Nothing is written until you press **Save**.
+* **Real Sample Data**: Templates are rendered with your own account as the `user`, plus realistic placeholders for links, codes, IPs and servers (`reset_link`, `code`, `server.name`, …), so conditionals and loops behave as they will in a real email.
+* **Instant Template Errors**: A typo like an unclosed `{{ user.username` shows the renderer's actual error ("syntax error: unexpected end of input…") instead of a blank email, while the last good preview stays on screen.
+* **Language Override**: Type a language code (`de`, `fr`, …) to preview the translated version of a template, with its per-language variables, without changing your account language.
+* **Per-Template Variables**: The panel's own variables editor sits in a tab next to the preview, and saving a variable refreshes the preview automatically.
+* **Click-to-Copy Variables**: Every variable a template can use is listed in the sidebar; click one to copy `{{ variable }}` to the clipboard.
+* **Send Test to Me**: Sends the *saved* version of the template to your own address. If mail isn't configured or the template is disabled, it tells you so instead of claiming an email went out (the panel's sender silently skips both cases).
+* **Familiar Controls**: Subject, enabled switch, Save, Reset to default and the unsaved-changes guard all work like the panel's built-in editor, and respect the same `email-templates.update` permission.
 
-To build the zip yourself from a checkout, zip the **contents** of the repository (not the folder):
+---
+
+### 💻 Technologies Used
+* **Backend**: Rust, Axum + utoipa (OpenAPI), MiniJinja — built against the panel's `shared` crate
+* **Frontend**: React, TypeScript, Mantine, TanStack Query, Monaco Editor — reusing the panel's own email template components
+* **Preview sandbox**: rendered HTML is shown in a fully sandboxed `<iframe srcdoc>` (no scripts, no same-origin access)
+* **CI**: GitHub Actions — builds inside a real panel checkout and packs releases with `panel-rs extensions export`
+
+---
+
+### 🧠 How It Works
+
+The panel's own renderer (`shared::mail::render`) is private, so the extension re-implements it faithfully: the same MiniJinja setup, the panel `settings` and `language` globals, HTML auto-escaping for the body, and the panel's **two-pass** render of template variables (`vars.*`), which is what lets one variable reference another. The subject is rendered first in a plain-text environment and then exposed to the body as `subject`, exactly as the panel does.
+
+The preview endpoint takes the *unsaved* subject and HTML from the editor and falls back to the saved template for anything not sent, so a preview never touches the database. Variables are resolved for the requested language through the panel's own template registry, so translations and admin-edited variables are always current.
+
+All endpoints live under `/api/admin/extensions/dev.tylerbravin.emailpreview` and require the `email-templates.read` admin permission:
+
+| Method | Path | Body | Does |
+|---|---|---|---|
+| `GET` | `/templates` | | Lists templates and whether each is enabled |
+| `POST` | `/preview` | `{ identifier, language?, subject?, content? }` | Renders a template (unsaved values override saved ones) |
+| `POST` | `/send-test` | `{ identifier }` | Sends the saved template to the caller |
+
+Saving, resetting and editing variables go through the panel's existing Mail Templates API.
+
+---
+
+### 🛠️ Installation
+
+1. Download `dev_tylerbravin_emailpreview.c7s.zip` from the [latest release](https://github.com/tyler-bravin/calagopus-email-editor/releases/latest). Each release also has a `.sha256` file to check the download against.
+2. In the panel, go to **Admin → Extensions → Install extension** and upload the zip. The panel needs to run the `:heavy` image, which rebuilds itself with the extension.
+3. Open **Admin → System → Email Editor**. For **Send test to me**, configure mail under **Settings → Mail** first.
+
+Global variables (shared by every template) are still edited on **Settings → Mail Templates → Global Variables**.
+
+To build the zip yourself, zip the **contents** of this repository (not the folder):
 ```powershell
 tar -a -c -f dev_tylerbravin_emailpreview.c7s.zip Metadata.toml backend frontend
 ```
 
-## Layout
+---
+
+### 📁 Project Layout
 ```
-Metadata.toml        package name, display name, panel version
-backend/Cargo.toml   Rust crate (workspace deps from the panel)
-backend/src/         Rust: Extension trait, routes and hooks
-frontend/src/        TypeScript/React: routes, pages and form extensions
+Metadata.toml                    package name, display name, minimum panel version
+backend/Cargo.toml               Rust crate (dependencies come from the panel's workspace)
+backend/src/lib.rs               registers the admin API routes
+backend/src/preview.rs           template list, preview renderer and send-test
+frontend/src/index.tsx           registers the admin page
+frontend/src/EmailEditorPage.tsx
+frontend/src/app.css             page layout (loaded by the panel for every extension)
 ```
 
-## Releasing
-Every push is built inside the latest panel release by the **Check** workflow (frontend typecheck,
-lint, format and build; `cargo fmt`, `clippy` and `test`). To release:
-1. Bump `version` in `backend/Cargo.toml` and the version in this README's heading.
+---
+
+### 🚀 Releasing
+Every push runs the **Check** workflow, which builds the extension inside the latest panel release: frontend typecheck, lint, format and build, then `cargo fmt`, `clippy` and `test`.
+
+1. Bump `version` in `backend/Cargo.toml`.
 2. Add a `## [x.y.z] - date` section to [CHANGELOG.md](CHANGELOG.md).
-3. Commit, then tag and push: `git tag vX.Y.Z` and `git push --tags`.
+3. Commit, then `git tag vX.Y.Z` and `git push --tags`.
 
-The **Release** workflow packs the extension with the panel's own `panel-rs extensions export` and
-publishes a GitHub release with the zip, its `.sha256`, and the changelog section as notes.
+The **Release** workflow packs the extension with the panel's own `panel-rs extensions export` and publishes a GitHub release with the zip, its `.sha256`, and that version's changelog as the notes.
 
-## Changelog
-See [CHANGELOG.md](CHANGELOG.md).
+---
 
-## License
-[MIT](LICENSE) © Tyler Bravin
+### 📄 License
+[MIT](LICENSE) © Tyler Bravin. See [CHANGELOG.md](CHANGELOG.md) for release history.

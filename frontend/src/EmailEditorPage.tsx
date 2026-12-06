@@ -251,8 +251,8 @@ export default function EmailEditorPage() {
 
   // ---- Layout -------------------------------------------------------------
   const sidebar = (
-    <Paper withBorder radius='md' className='flex! flex-col overflow-hidden shrink-0 xl:w-64 w-full xl:self-start'>
-      <div className='px-3 py-2.5 bg-(--mantine-color-default)'>
+    <Paper withBorder radius='md' className='tb-email-editor__sidebar'>
+      <div className='tb-email-editor__heading'>
         <Text size='xs' fw={600} c='dimmed' tt='uppercase' style={{ letterSpacing: '0.05em' }}>
           {t('pages.admin.settings.tabs.mailTemplates.page.sidebar.templates', {})}
         </Text>
@@ -284,7 +284,7 @@ export default function EmailEditorPage() {
       {template && (
         <>
           <Divider />
-          <div className='px-3 py-2.5 bg-(--mantine-color-default)'>
+          <div className='tb-email-editor__heading'>
             <Text size='xs' fw={600} c='dimmed' tt='uppercase' style={{ letterSpacing: '0.05em' }}>
               {t('pages.admin.settings.tabs.mailTemplates.page.sidebar.availableVariables', {})} · click to copy
             </Text>
@@ -309,10 +309,8 @@ export default function EmailEditorPage() {
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
-                  cursor: 'pointer',
-                  borderRadius: 4,
                 }}
-                className='hover:bg-(--mantine-color-default-hover)'
+                className='tb-email-editor__variable'
               >
                 {`{{ ${variable} }}`}
               </Text>
@@ -349,11 +347,11 @@ export default function EmailEditorPage() {
         })}
       </ConfirmationModal>
 
-      <div className='flex flex-col xl:flex-row gap-4'>
+      <div className='tb-email-editor'>
         {sidebar}
 
         {/* Editor */}
-        <Paper withBorder radius='md' className='flex! flex-col flex-1 min-w-0 overflow-hidden'>
+        <Paper withBorder radius='md' className='tb-email-editor__pane'>
           {!template ? (
             <div className='flex items-center justify-center h-64'>
               {templateError && !templateLoading ? (
@@ -364,7 +362,7 @@ export default function EmailEditorPage() {
             </div>
           ) : (
             <>
-              <div className='px-4 py-2.5 bg-(--mantine-color-default) shrink-0'>
+              <div className='tb-email-editor__toolbar'>
                 <Group justify='space-between'>
                   <Text size='sm' fw={500} style={{ fontFamily: 'var(--mantine-font-family-monospace)' }}>
                     {selectedIdentifier}
@@ -407,7 +405,7 @@ export default function EmailEditorPage() {
                 </Group>
               </Stack>
               <Divider />
-              <div className='relative flex-1 min-h-[70vh]'>
+              <div className='tb-email-editor__code'>
                 <div className='absolute inset-0'>
                   <MonacoEditor
                     height='100%'
@@ -432,7 +430,7 @@ export default function EmailEditorPage() {
         </Paper>
 
         {/* Preview + variables */}
-        <Paper withBorder radius='md' className='flex-1 min-w-0 overflow-hidden' style={{ display: 'block' }}>
+        <Paper withBorder radius='md' className='tb-email-editor__preview'>
           <Tabs value={rightTab} onChange={setRightTab} keepMounted={false}>
             <Tabs.List>
               <Tabs.Tab value='preview'>Live preview</Tabs.Tab>

@@ -268,6 +268,28 @@ mod send_test {
         permissions.has_admin_permission("email-templates.read")?;
 
         let template = state.mail.templates.get_template(&data.identifier)?;
+
+        // The panel's sender returns Ok without sending anything in both of these cases,
+        // so check them here rather than report a test email that never went out.
+        let bad_request = |message: &str| {
+            ApiResponse::new_serialized(ApiError::new_value(&[message]))
+                .with_status(axum::http::StatusCode::BAD_REQUEST)
+                .ok()
+        };
+        if matches!(
+            state.settings.get().await?.mail_mode,
+            shared::settings::MailMode::None
+        ) {
+            return bad_request(
+                "Mail is not configured, so nothing can be sent. Set it up under Settings → Mail.",
+            );
+        }
+        if !template.get(&state).await?.enabled {
+            return bad_request(
+                "This template is disabled (saved version), so the panel will not send it.",
+            );
+        }
+
         let context = super::sample_context(&state, &user.0, &template.available_variables).await?;
 
         if let Err(err) = state
