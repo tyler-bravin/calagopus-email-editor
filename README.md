@@ -14,9 +14,7 @@ Package name: `dev.tylerbravin.emailpreview` · Requires panel `>=1.2.10` · Tes
 
 <br>
 
-<!-- Add docs/screenshots/email-editor.png, then uncomment:
 <img src="./docs/screenshots/email-editor.png" alt="Email Editor with the template list, HTML editor and a live rendered preview of the account created email">
--->
 
 ---
 
