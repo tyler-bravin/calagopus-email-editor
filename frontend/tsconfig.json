@@ -12,5 +12,10 @@
     "skipLibCheck": true,
     "resolvePackageJsonExports": true
   },
-  "include": ["src", "../../calagopus-panel/frontend/src/vite-env.d.ts", "../../calagopus-panel/frontend/src/virtual.d.ts", "../../../frontend/src/vite-env.d.ts"]
+  "include": [
+    "src",
+    "../../calagopus-panel/frontend/src/vite-env.d.ts",
+    "../../calagopus-panel/frontend/src/virtual.d.ts",
+    "../../../frontend/src/vite-env.d.ts"
+  ]
 }
