@@ -1,0 +1,18 @@
+[package]
+name = "dev_tylerbravin_emailpreview"
+description = "Email template editor with a live preview, plus send-a-test."
+authors = ["Tyler Bravin"]
+version = "1.0.0"
+edition = { workspace = true }
+
+[dependencies]
+shared = { workspace = true }
+async-trait = { workspace = true }
+tracing = { workspace = true }
+serde = { workspace = true }
+utoipa = { workspace = true }
+utoipa-axum = { workspace = true }
+axum = { workspace = true }
+minijinja = { workspace = true }
+compact_str = { workspace = true }
+anyhow = { workspace = true }
