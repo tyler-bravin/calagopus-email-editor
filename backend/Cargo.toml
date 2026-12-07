@@ -3,7 +3,7 @@ name = "dev_tylerbravin_emailpreview"
 description = "Email template editor with a live preview, plus send-a-test."
 authors = ["Tyler Bravin"]
 license = "MIT"
-version = "1.0.0"
+version = "1.1.0"
 edition = { workspace = true }
 
 [dependencies]

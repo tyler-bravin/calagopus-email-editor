@@ -2,6 +2,9 @@
  * Layout for the Email Editor page. The panel loads every extension's src/app.css.
  * Plain CSS (not Tailwind utility classes), because Tailwind only generates classes it finds
  * while scanning the panel, and it does not reliably scan installed extensions.
+ *
+ * Narrow screens stack the three panes. From 80em they sit side by side, and the page script
+ * sizes .tb-email-editor to the window so each pane scrolls on its own instead of the page.
  */
 
 .tb-email-editor {
@@ -18,7 +21,28 @@
   overflow: hidden;
 }
 
+.tb-email-editor__slot {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .tb-email-editor__pane {
+  display: flex !important;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tb-email-editor__globals {
+  flex: 1 1 auto;
+  min-height: 70vh;
+}
+
+.tb-email-editor__preview {
   display: flex !important;
   flex-direction: column;
   flex: 1 1 0;
@@ -26,11 +50,41 @@
   overflow: hidden;
 }
 
-.tb-email-editor__preview {
-  display: block !important;
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
+.tb-email-editor__tabs {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tb-email-editor__tabpanel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tb-email-editor__preview-body {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: var(--mantine-spacing-md);
+  width: 100%;
+  min-height: 100%;
+}
+
+.tb-email-editor__frame {
+  display: block;
+  width: 100%;
+  height: 72vh;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.tb-email-editor__variables-pane {
+  position: relative;
+  width: 100%;
+  height: 80vh;
 }
 
 .tb-email-editor__heading {
@@ -46,26 +100,63 @@
 
 .tb-email-editor__code {
   position: relative;
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 70vh;
 }
 
+.tb-email-editor__variables {
+  padding: var(--mantine-spacing-xs);
+}
+
 .tb-email-editor__variable {
-  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 2px var(--mantine-spacing-xs);
   border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .tb-email-editor__variable:hover {
   background: var(--mantine-color-default-hover);
 }
 
+.tb-email-editor__swatch {
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 3px;
+  border: 1px solid var(--mantine-color-default-border);
+}
+
 @media (min-width: 80em) {
   .tb-email-editor {
     flex-direction: row;
+    align-items: stretch;
   }
 
   .tb-email-editor__sidebar {
     width: 16rem;
-    align-self: flex-start;
+    overflow-y: auto;
+  }
+
+  .tb-email-editor__globals,
+  .tb-email-editor__code {
+    min-height: 0;
+  }
+
+  .tb-email-editor__frame {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 320px;
+  }
+
+  .tb-email-editor__variables-pane {
+    height: 100%;
   }
 }

@@ -104,6 +104,58 @@ async fn render(
     Ok((subject, body))
 }
 
+/// Names the renderer would print as nothing: `vars.*` that no template or global variable
+/// defines, and top-level names that are neither template variables nor renderer globals.
+/// MiniJinja is lenient about undefined values, so a typo otherwise just vanishes from the email.
+fn unknown_variables(
+    sources: &[(&str, &str)],
+    variables: &BTreeMap<compact_str::CompactString, String>,
+    available_variables: &[&str],
+) -> Vec<String> {
+    const KNOWN_GLOBALS: &[&str] = &[
+        "settings",
+        "language",
+        "subject",
+        "vars",
+        // MiniJinja built-in functions
+        "range",
+        "dict",
+        "namespace",
+        "debug",
+    ];
+
+    let environment = minijinja::Environment::new();
+    let mut unknown = std::collections::BTreeSet::new();
+
+    for (location, source) in sources {
+        // Syntax errors are reported by the render itself.
+        let Ok(template) = environment.template_from_str(source) else {
+            continue;
+        };
+        for name in template.undeclared_variables(true) {
+            let mut parts = name.split('.');
+            let root = parts.next().unwrap_or_default();
+
+            let missing = if root == "vars" {
+                parts.next().is_some_and(|var| !variables.contains_key(var))
+            } else {
+                !available_variables.contains(&root) && !KNOWN_GLOBALS.contains(&root)
+            };
+
+            if missing {
+                let shown = if root == "vars" {
+                    name.splitn(3, '.').take(2).collect::<Vec<_>>().join(".")
+                } else {
+                    root.to_string()
+                };
+                unknown.insert(format!("{shown} (in {location})"));
+            }
+        }
+    }
+
+    unknown.into_iter().collect()
+}
+
 mod list {
     use serde::Serialize;
     use shared::{
@@ -180,6 +232,8 @@ mod preview_post {
         html: String,
         enabled: bool,
         language: String,
+        /// Variables the template uses that are not defined, e.g. `vars.buton (in HTML)`.
+        unknown_variables: Vec<String>,
     }
 
     #[utoipa::path(post, path = "/preview", request_body = inline(Payload), responses(
@@ -208,22 +262,29 @@ mod preview_post {
             .resolve_variables(&state, &data.identifier, &language)
             .await?;
         let context = super::sample_context(&state, &user.0, &template.available_variables).await?;
+        let subject = data.subject.as_deref().unwrap_or(&fetched.subject);
+        let content = data.content.as_deref().unwrap_or(&fetched.content);
 
-        match super::render(
-            &state,
-            &language,
-            &variables,
-            data.subject.as_deref().unwrap_or(&fetched.subject),
-            data.content.as_deref().unwrap_or(&fetched.content),
-            &context,
-        )
-        .await
-        {
+        let variable_locations: Vec<(String, &str)> = variables
+            .iter()
+            .map(|(name, source)| (format!("vars.{name}"), source.as_str()))
+            .collect();
+        let mut sources = vec![("subject", subject), ("HTML", content)];
+        sources.extend(
+            variable_locations
+                .iter()
+                .map(|(location, source)| (location.as_str(), *source)),
+        );
+        let unknown_variables =
+            super::unknown_variables(&sources, &variables, &template.available_variables);
+
+        match super::render(&state, &language, &variables, subject, content, &context).await {
             Ok((subject, html)) => ApiResponse::new_serialized(Response {
                 subject,
                 html,
                 enabled: fetched.enabled,
                 language,
+                unknown_variables,
             })
             .ok(),
             Err(err) => ApiResponse::new_serialized(ApiError::new_value(&[&format!(
@@ -317,4 +378,26 @@ pub fn router(state: &State) -> OpenApiRouter<State> {
         .routes(routes!(preview_post::route))
         .routes(routes!(send_test::route))
         .with_state(state.clone())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::unknown_variables;
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn flags_only_undefined_names() {
+        let mut variables = BTreeMap::new();
+        variables.insert("button".into(), "Set {{ user.username }}".to_string());
+
+        let html = "{{ vars.button }} {{ vars.buton }} {{ user.username }} {{ usr }} \
+                    {{ settings.app.name }} {% for i in range(2) %}{{ loop.index }}{% endfor %}";
+        let found = unknown_variables(
+            &[("HTML", html), ("vars.button", "Set {{ user.username }}")],
+            &variables,
+            &["user"],
+        );
+
+        assert_eq!(found, vec!["usr (in HTML)", "vars.buton (in HTML)"]);
+    }
 }
